@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
-import { CONTACT } from "@/lib/constants";
 import { SERVICES } from "@/lib/services";
 
 const HireServices = () => (
@@ -75,7 +74,7 @@ const HireServices = () => (
 
       <Reveal className="mt-10 sm:mt-14">
         <a
-          href={CONTACT.contactUs}
+          href="#contact"
           className="inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold uppercase text-accent-foreground transition hover:brightness-110 sm:text-base"
         >
           Get in touch <span aria-hidden>→</span>

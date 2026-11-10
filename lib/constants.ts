@@ -49,7 +49,8 @@ export const NAV_LINKS = [
   { label: "Blog", href: "/blog" },
   { label: "LinkedIn", href: LINKS.linkedin, external: true },
   { label: "Resume", href: LINKS.resume, external: true },
-  { label: "Contact", href: CONTACT.contactUs, external: true },
+  { label: "Contact", href: "/#contact" },
+  { label: "Email me", href: CONTACT.contactUs },
 ] as const;
 
 export const PLACEHOLDER_IMAGE = "/placeholder.svg";
