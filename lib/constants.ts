@@ -99,6 +99,7 @@ export const BRANDS = [
   { name: "Boom", logo: "/boom-logo.png" },
   { name: "Open Healthcare Network", logo: "/ohc-logo.png" },
   { name: "eGov Foundation", logo: "/e-gov-foundation-logo.png" },
+  { name: "Sugar Insurance Fund Board", logo: "/sifb-logo.png" },
 ] as const;
 
 export const DEEP_DIVES = {
@@ -116,6 +117,14 @@ export const WORKS = [
     id: "boomshare",
     title: "Boomshare",
     theme: { bg: "#000000", fg: "#ffffff" },
+  },
+  {
+    id: "sifb",
+    title: "SIFB",
+    theme: {
+      bg: "#0c2a1a",
+      fg: "#ffffff",
+    },
   },
   {
     id: "signalfoundry",

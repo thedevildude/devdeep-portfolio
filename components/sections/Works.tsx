@@ -9,17 +9,20 @@ import DoctorWeb3Card from "@/components/works/DoctorWeb3Card";
 import SignalFoundryCard from "@/components/works/SignalFoundryCard";
 import VerityCard from "@/components/works/VerityCard";
 import PEOSCard from "@/components/works/PEOSCard";
+import SIFBCard from "@/components/works/SIFBCard";
 import {
   BoomLogo,
   SignalFoundryLogo,
   VerityLogo,
   DoctorWeb3Logo,
+  SIFBLogo,
 } from "@/components/works/logos";
 import WorkItem from "./WorkItem";
 
 /** Each work lays out its own card; the shell (logo, wave, background) is shared. */
 const CARDS: Record<string, ReactNode> = {
   boomshare: <BoomshareCard />,
+  sifb: <SIFBCard />,
   signalfoundry: <SignalFoundryCard />,
   verity: <VerityCard />,
   peos: <PEOSCard />,
@@ -29,6 +32,7 @@ const CARDS: Record<string, ReactNode> = {
 /** Logos shown top-left of each card; works without one show their title. */
 const LOGOS: Record<string, ReactNode> = {
   boomshare: <BoomLogo />,
+  sifb: <SIFBLogo />,
   signalfoundry: <SignalFoundryLogo />,
   verity: <VerityLogo />,
   doctorweb3: <DoctorWeb3Logo />,

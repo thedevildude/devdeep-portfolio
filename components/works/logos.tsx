@@ -45,3 +45,14 @@ export const DoctorWeb3Logo = () => (
     className="h-8 w-auto sm:h-12"
   />
 );
+
+export const SIFBLogo = () => (
+  <Image
+    loading="eager"
+    src="/sifb-logo.png"
+    alt="Sugar Insurance Fund Board"
+    width={175}
+    height={126}
+    className="h-10 w-auto sm:h-12"
+  />
+);
