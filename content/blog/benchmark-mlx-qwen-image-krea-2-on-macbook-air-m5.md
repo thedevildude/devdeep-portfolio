@@ -10,6 +10,13 @@ keywords: MLX benchmark, MacBook Air M5, thermal throttling, Apple Silicon bench
 
 Timing the same MLX forward pass four times in a row on a fanless MacBook Air gave 19.6, 23.9, 30.1 and 41.2 seconds. The code, input and weights were identical. If you compare two implementations by timing one and then the other, a drift like that can make either look faster. This guide is a checklist for getting numbers you can repeat, with a small harness at the end.
 
+**The short version**
+
+- Check swap before you start, and don't let the harness itself push the machine into swap.
+- Interleave the candidates (A, B, A, B) so heat and memory pressure hit both the same way.
+- Time a short slice, such as four transformer blocks, take the fastest of a few repetitions, and scale up as an estimate.
+- Report ranges and how you measured them, not a single number.
+
 {{chart:timing-drift}}
 
 ## Why the same code gets slower
@@ -17,7 +24,7 @@ Timing the same MLX forward pass four times in a row on a fanless MacBook Air ga
 Two things move the clock on a laptop:
 
 - **Heat.** The Air has no fan. Under sustained GPU load macOS lowers clocks, and a single image takes minutes, which is long enough for it to start. `pmset -g therm` may report nothing even while your timings double, so don't rely on it.
-- **Memory pressure.** Image models run close to a 16GB machine's limit. With a browser and a few apps open, the system can be well into swap (here 10.7GB of a 12GB swap file), and a run that has to page is slower in a way that depends on what got evicted.
+- **Memory pressure.** Image models run close to a 16GB machine's limit. With a browser and a few apps open, the system can be well into swap (Activity Monitor's [memory pressure graph](https://support.apple.com/guide/activity-monitor/check-if-your-mac-needs-more-ram-actmntr34865/mac) shows it too) (here 10.7GB of a 12GB swap file), and a run that has to page is slower in a way that depends on what got evicted.
 
 ## The checklist
 
@@ -56,7 +63,7 @@ for round_ in range(4):
     time.sleep(10)
 ```
 
-`mx.eval` matters. MLX is lazy, so timing a call that returns an unevaluated array measures graph construction, not the work.
+`mx.eval` matters. MLX is [lazy](https://ml-explore.github.io/mlx/build/html/usage/lazy_evaluation.html), so timing a call that returns an unevaluated array measures graph construction, not the work.
 
 ## Reading the result
 
@@ -64,7 +71,7 @@ With a slice and interleaving, four rounds of four Krea 2 blocks gave 2.3 to 2.6
 
 {{chart:int8-block-rounds}}
 
-Whole-image timings are noisier, so claim less from them. MOSS-Image Turbo took 115.7, 130.3, 139.8 and 160.1 seconds on four prompts before enabling int8, and 97.8, 118.6, 115.3 and 118.4 after. The average fell about 18 percent, but later images were slower in both series, so the pairs aren't like for like. That gain is believable because the block-level timings agree with it. Alone, those four pairs wouldn't prove much.
+Whole-image timings are noisier, so claim less from them. MOSS-Image Turbo took 115.7, 130.3, 139.8 and 160.1 seconds on four prompts before enabling int8, and 97.8, 118.6, 115.3 and 118.4 after. The average fell about 18 percent, but later images were slower in both series, so the pairs aren't like for like. That gain is believable because the block-level timings agree with it. Alone, those four pairs wouldn't prove much. The int8 path being measured here is built in [the Metal kernel guide](/blog/mlx-metal-kernels-fused-rope-int8-qwen-image-krea-2), and the Krea 2 setup is in [running Krea 2 Turbo on a 16GB Mac](/blog/run-krea-2-turbo-on-a-16gb-mac-with-mlx).
 
 {{chart:moss-int8-images}}
 

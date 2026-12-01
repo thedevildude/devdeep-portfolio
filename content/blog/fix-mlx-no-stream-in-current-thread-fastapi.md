@@ -12,11 +12,11 @@ If you serve an MLX model from a Python web server, you can hit this:
 
 `RuntimeError: There is no Stream(gpu, 0) in current thread.`
 
-It usually shows up when a model is loaded in one request or startup hook and run in another. This guide reproduces it in a few lines, explains the rule behind it, and gives the pattern that fixes it.
+It usually shows up when a model is loaded in one request or startup hook and run in another. The fix is to run everything that touches MLX, from loading to clearing the cache, on one dedicated thread. This guide reproduces the error in a few lines, explains the rule behind it, and gives that pattern.
 
 ## Reproduce it
 
-MLX is lazy: an operation builds a graph on the stream of the thread that created it, and nothing runs until you evaluate it. Build an array on one thread and use it from another before it has been evaluated, and the second thread has no such stream:
+MLX is [lazy](https://ml-explore.github.io/mlx/build/html/usage/lazy_evaluation.html): an operation builds a graph on the [stream](https://ml-explore.github.io/mlx/build/html/usage/using_streams.html) of the thread that created it, and nothing runs until you evaluate it. Build an array on one thread and use it from another before it has been evaluated, and the second thread has no such stream:
 
 ```python
 import threading
@@ -46,7 +46,7 @@ Calling `mx.eval(model.parameters())` after loading helps with weights, but it d
 
 ## The fix: one thread per MLX model
 
-Give each MLX model a single-thread executor, and run everything that touches MLX on it: loading, every forward pass, releasing the weights, clearing the cache.
+Give each MLX model a single-thread [`ThreadPoolExecutor`](https://docs.python.org/3/library/concurrent.futures.html), and run everything that touches MLX on it: loading, every forward pass, releasing the weights, clearing the cache.
 
 ```python
 from concurrent.futures import ThreadPoolExecutor
@@ -63,7 +63,7 @@ def generate(x_np):                              # runs on the MLX thread
     return np.array(out)                         # numpy leaves the thread, not mx arrays
 ```
 
-In an async handler, don't block the event loop while you wait:
+In an async handler, don't block the event loop while you wait. [`run_in_executor`](https://docs.python.org/3/library/asyncio-eventloop.html) hands the call to your executor and awaits it:
 
 ```python
 import asyncio
@@ -86,3 +86,19 @@ async def generate_endpoint(req: Request):
 ## PyTorch MPS has the same limit
 
 If part of your pipeline runs on PyTorch MPS, as it does when MLX replaces only the transformer in a diffusers pipeline, MPS isn't thread-safe either. Two threads using it at once can trigger the same Metal assertion. Send all GPU work through one queue, including endpoints that look separate, such as a streaming route that bypasses your job queue.
+
+The same executor shows up in [the guide to porting Qwen-Image 2.1 to MLX](/blog/run-qwen-image-2-1-turbo-on-apple-silicon-with-mlx), where an MLX transformer sits inside a PyTorch diffusers pipeline. If the PyTorch side is running out of memory instead, see [the MPS VAE fix](/blog/fix-mps-out-of-memory-autoencoderklqwenimage-vae).
+
+## FAQ
+
+### Does `mx.eval(model.parameters())` after loading fix it?
+
+Partly. It evaluates the weights, so they no longer carry the loading thread's stream, but other lazy values built at load time still do, and it doesn't stop two threads putting work into the same Metal command buffer. A single MLX thread fixes both.
+
+### Can I use `asyncio.to_thread` with MLX?
+
+Not directly, because it runs your function on whichever pool worker is free. Use `loop.run_in_executor` with your own single-worker executor so every MLX call lands on the same thread.
+
+### Why does the error only happen sometimes?
+
+Because it depends on whether the array was already evaluated when the second thread used it, and on which pool worker picked up each call. Both vary from run to run.

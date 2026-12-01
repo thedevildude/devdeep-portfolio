@@ -13,11 +13,18 @@ A private equity deal team runs on relationships. Bankers, founders and intermed
 
 PEOS, the PE Agentic Operating System, is built to be the place where that work converges. It reads the sources a deal team already uses, works out what needs attention, and puts it in front of the right person. It is multi-tenant, so one platform can serve many firms, and the first to launch on it is a single firm whose rules, scorecards and workflows are configuration, not code.
 
+**The short version**
+
+- Every thirty minutes PEOS reads Outlook mail, the calendar and Salesforce, files each item against the right person, company or deal, and keeps an AI summary of every record current.
+- Anything that needs a person lands as one card in the Action Hub, with the reason, the evidence and a suggested next step.
+- Sending email, booking meetings, writing to Salesforce, overriding a score and exporting data all need a person's approval by default.
+- Before writing to Salesforce, PEOS re-reads the record and writes only the fields that really changed, so it never overwrites a colleague's edit.
+
 ## One queue instead of five tools
 
-The product is organised around work a person has to do, not around database screens. Under the hood it runs a loop every thirty minutes. It reads Outlook mail, the calendar and Salesforce, files each item as evidence against the right person, company or deal, and has an AI agent keep a current summary of every record. It then checks those summaries against the firm's own responsibilities, such as who should hear back and which commitment is overdue. Whatever matters lands as a single card in the **Action Hub**.
+The product is organised around work a person has to do, not around database screens. Under the hood it runs a loop every thirty minutes. It reads Outlook mail and the calendar through [Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/mail-api-overview), and Salesforce, files each item as evidence against the right person, company or deal, and has an AI agent keep a current summary of every record. It then checks those summaries against the firm's own responsibilities, such as who should hear back and which commitment is overdue. Whatever matters lands as a single card in the **Action Hub**.
 
-A card is a specific thing: _CC Test Opportunity crossed the banker-call score_, with the reason, the evidence behind it, and a recommended next step like "review what changed". Each one is traceable. You can open the evidence, see the trace of how PEOS got there, mark it not relevant or snooze it.
+A card is a specific thing: *Northwind Logistics crossed the banker-call score*, with the reason, the evidence behind it, and a recommended next step like "review what changed". Each one is traceable. You can open the evidence, see the trace of how PEOS got there, mark it not relevant or snooze it.
 
 ## Walking into a meeting prepared
 
@@ -37,6 +44,8 @@ Each firm's data is separated at the database level, not just in application cod
 
 Everything that is shown carries its source and how fresh it is. PEOS doesn't run its own search or agent infrastructure. It calls a shared AI platform for the agent work and keeps ownership of the business state, the policy and the approvals.
 
+The propose-then-approve model is the same one behind [SignalFoundry](/blog/signalfoundry-one-plan-many-plays), where agents plan and run marketing campaigns but record why they did each thing, and a person signs off where it matters.
+
 ## Where it stands
 
-PEOS is deployed and being demonstrated against a test tenant, with the firm's real Salesforce and Microsoft 365 connections being brought online.
+PEOS is deployed, and the launch firm's Salesforce and Microsoft 365 connections are being brought online ahead of day-to-day use by its deal team.

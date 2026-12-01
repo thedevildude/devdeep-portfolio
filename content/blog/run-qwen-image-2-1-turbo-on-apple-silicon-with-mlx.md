@@ -10,7 +10,7 @@ keywords: Qwen-Image 2.1 Turbo, Qwen-Image MLX, MLX, Apple Silicon, mflux, Qwen3
 
 If you run a quantized image model on a Mac through diffusers and a GGUF file, you are storing weights at 4 bits and multiplying them at 16. Diffusers dequantizes each layer back to bf16 on every forward pass, so the file is small but the arithmetic isn't any cheaper. MLX can multiply the packed weights directly with `mx.quantized_matmul`, and on an M5 it uses the matrix units while it does.
 
-This guide walks through moving one model's transformer to MLX while leaving the rest of the pipeline alone. The example is [Qwen-Image 2.1 Turbo](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo), a 7B model that makes an image in 8 steps, but the same steps apply to most diffusion transformers.
+This guide walks through moving one model's transformer to MLX while leaving the rest of the pipeline alone. On an M5 MacBook Air, that alone took a 1024px step from 15.4 seconds to about 9.4. The example is [Qwen-Image 2.1 Turbo](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo), a 7B model that makes an image in 8 steps, but the same steps apply to most diffusion transformers.
 
 ## Port the transformer, not the pipeline
 
@@ -105,7 +105,7 @@ The CPU matters. On Apple GPUs float32 matmul runs at reduced precision, so a GP
 
 ## Step 5: Watch memory in the attention cache
 
-Models that edit from reference images cache the keys and values for the prompt and reference tokens so later steps skip them. The natural way to write that is to slice them out of the full tensors, and in MLX that is a trap. Arrays are lazy, and a slice keeps its parent alive. Each layer's full keys and values, over 2GB at 1024px, stay in memory until the cache entry is evaluated:
+Models that edit from reference images cache the keys and values for the prompt and reference tokens so later steps skip them. The natural way to write that is to slice them out of the full tensors, and in MLX that is a trap. Arrays are [lazy](https://ml-explore.github.io/mlx/build/html/usage/lazy_evaluation.html), and a slice keeps its parent alive. Each layer's full keys and values, over 2GB at 1024px, stay in memory until the cache entry is evaluated:
 
 ```python
 # Keeps the entire k tensor alive:

@@ -8,11 +8,11 @@ updated: 2026-10-25
 keywords: AutoencoderKLQwenImage, MPS backend out of memory, PyTorch MPS, Conv3d, Qwen-Image VAE, Qwen-Image-Edit, Krea 2, diffusers, Apple Silicon, VAE decode memory, torch.mps
 ---
 
-`AutoencoderKLQwenImage` is the VAE diffusers uses for Qwen-Image, Qwen-Image-Edit and Krea 2. On a Mac with PyTorch MPS, decoding the final latents can fail like this even when the model weights are small:
+[`AutoencoderKLQwenImage`](https://huggingface.co/docs/diffusers/api/models/autoencoderkl_qwenimage) is the VAE diffusers uses for Qwen-Image, Qwen-Image-Edit and Krea 2. On a Mac with PyTorch MPS, decoding the final latents can fail like this even when the model weights are small:
 
 `RuntimeError: MPS backend out of memory (MPS allocated: 1.04 GiB, other allocations: 19.06 GiB, max allowed: 20.13 GiB)`
 
-The traceback ends inside `tiled_decode`, on the first convolution of a tile. This guide shows how to confirm the cause, the patch that fixes it, and how to check the patch is safe. (Qwen-Image 2.1 ships its own VAE with 2D convolutions and isn't affected.)
+The traceback ends inside `tiled_decode`, on the first convolution of a tile. The cause is the VAE's 3D convolutions running on a single image frame, and the fix is to run those as 2D convolutions, which is exact. This guide shows how to confirm the cause, the patch, and how to check the patch is safe. (Qwen-Image 2.1 ships its own VAE with 2D convolutions and isn't affected.)
 
 ## Step 1: Measure the number that matters
 
@@ -29,7 +29,7 @@ def mps(label):
     )
 ```
 
-`current_allocated_memory` counts live tensors. `driver_allocated_memory` is what the Metal driver has reserved for the process. After one VAE decode, the driver can still hold 12.36GB while live tensors come to 0.26GB. On a Mac the GPU shares memory with everything else, so the reserved figure is the one that causes the next allocation to fail.
+`current_allocated_memory` counts live tensors. [`driver_allocated_memory`](https://docs.pytorch.org/docs/stable/generated/torch.mps.driver_allocated_memory.html) is the total the Metal driver has allocated for the process. After one VAE decode, the driver can still hold 12.36GB while live tensors come to 0.26GB. On a Mac the GPU shares memory with everything else, so the reserved figure is the one that causes the next allocation to fail.
 
 Take two more precautions when you measure:
 
@@ -89,6 +89,22 @@ At 1024px with 512px tiles on an M5 MacBook Air, the decode took 2.7 seconds ins
 {{chart:vae-conv-compare}}
 
 These numbers are from Apple Silicon only. If you decode on CUDA you may not see the problem at all.
+
+If the decode is the last step of a model that only just fits in memory, [running Krea 2 Turbo on a 16GB Mac](/blog/run-krea-2-turbo-on-a-16gb-mac-with-mlx) covers budgeting the rest of the pipeline, and [the Qwen-Image 2.1 MLX guide](/blog/run-qwen-image-2-1-turbo-on-apple-silicon-with-mlx) moves the transformer off PyTorch MPS altogether.
+
+## FAQ
+
+### Does `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0` fix it?
+
+It removes PyTorch's allocation limit, so the error can go away, but the decode still peaks near 15GB, and on a 16GB Mac that memory has to come from somewhere, usually swap. Removing the 3D convolution lowers the demand instead of the limit.
+
+### Does `torch.mps.empty_cache()` help?
+
+Not with the failure itself. It can hand cached blocks back after a decode, but the out-of-memory error happens at the peak during the decode, and emptying the cache doesn't lower that peak. Measure `driver_allocated_memory` before and after to see what it frees on your machine.
+
+### Is the 2D convolution patch exact?
+
+Yes, for a single frame with no cached previous frame and no temporal stride, which is every image decode. The temporal padding is zeros, so only the last time slice of the kernel touches real data. The tests above check it against the original layer.
 
 ## Models used
 

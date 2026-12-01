@@ -10,9 +10,15 @@ keywords: inpainting halo, diffusion inpainting artifacts, masked edit, PNG tran
 
 Two problems show up in almost every mask-based image editor built on a text-to-image model. The edited region sits inside a faint disc the shape of your brush stroke, and a PNG with transparency comes back flat and opaque. Both are fixed in the step that pastes the generated area back over the original. This guide covers how that step works, how to measure the halo, how to remove it, and how to keep alpha. The examples use Qwen-Image 2.1, Krea 2 and Z-Image, but nothing depends on those models.
 
+**The short version**
+
+- The halo is a smooth tone drift the model introduces under the mask. Measure it with a pixel profile across the mask edge before you try to fix it.
+- Estimate that drift from small differences in a ring just inside the mask, smooth it, and subtract it before compositing. Large differences are the edit itself and are left alone.
+- Carry the original's alpha through yourself, and snap a four-channel decoder's near-opaque alpha to fully opaque.
+
 ## How mask-based editing works without an inpainting model
 
-If the model has no inpainting variant, you can still edit through the sampling loop. The model denoises the whole canvas, and after every step the area outside the mask is overwritten with the original image's latents, re-noised to that step's noise level. The masked area evolves freely, and by the last step the outside is the original exactly. With flow-matching models the re-noising is one line: `x_sigma = (1 - sigma) * x_0 + sigma * noise`, using one fixed noise sample for the whole loop so the pinned region doesn't shimmer.
+If the model has no inpainting variant, you can still edit through the sampling loop, the approach described in [Blended Latent Diffusion](https://arxiv.org/abs/2206.02779). The model denoises the whole canvas, and after every step the area outside the mask is overwritten with the original image's latents, re-noised to that step's noise level. The masked area evolves freely, and by the last step the outside is the original exactly. With [flow-matching](https://arxiv.org/abs/2210.02747) models the re-noising is one line: `x_sigma = (1 - sigma) * x_0 + sigma * noise`, using one fixed noise sample for the whole loop so the pinned region doesn't shimmer.
 
 After decoding, composite the result over the original through a feathered mask. The VAE redraws every pixel slightly differently, and without the composite an edit in one corner subtly changes the rest of the picture.
 
@@ -34,7 +40,7 @@ In a test that added a moon to a sky, the drift was about 0 at the edge, reached
 
 ## Correct the drift before compositing
 
-You want a smooth correction that makes the edit meet its surroundings without a step, and leaves the new content alone. A sampled version of seamless cloning's low-frequency half works, and you don't need OpenCV for it:
+You want a smooth correction that makes the edit meet its surroundings without a step, and leaves the new content alone. A sampled version of the low-frequency half of seamless cloning ([Poisson image editing](https://doi.org/10.1145/1201775.882269)) works, and you don't need OpenCV for it:
 
 1. Work out the ring just inside the mask edge, about six percent of the image's long side deep. This is where the drift has developed but the new content hasn't started.
 2. In that ring, keep only pixels where the generated image and the original differ by 48 levels or less in every channel. Larger differences are the thing you asked for, so they are excluded.
@@ -69,6 +75,8 @@ merged.putalpha(Image.composite(edited_alpha, original_alpha, mask))
 ```
 
 For a whole-image edit with no mask, the same idea applies: if the source had transparency, don't run your "flatten to RGB if the image is basically opaque" rule on the result.
+
+Running these models locally on a Mac is covered in [the Qwen-Image 2.1 MLX guide](/blog/run-qwen-image-2-1-turbo-on-apple-silicon-with-mlx).
 
 ## Models used
 

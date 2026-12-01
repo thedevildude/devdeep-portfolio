@@ -10,6 +10,13 @@ keywords: Krea 2 Turbo, Krea 2, Krea-2-Turbo, run on Mac, 16GB MacBook, MLX, Qwe
 
 A 12B diffusion model sounds like it belongs on a workstation, but it can run on a 16GB MacBook if you treat memory as a budget and spend it deliberately. This guide uses Krea 2 Turbo as the example, a 12B model that makes an image in 8 steps, and covers the method more than the model.
 
+**The short version**
+
+- The usual GGUF setup needs about 15.8GB, and the text encoder is almost as large as the transformer.
+- Quantizing both to 4-bit MLX brings the estimate to about 10.6GB.
+- Dropping the masked padding tokens removes roughly ten percent of each block's work without changing the result.
+- Run LoRA and LoKr adapters beside the 4-bit layers instead of fusing them, so the style isn't rounded away.
+
 ## 1. Write the budget down
 
 List every component that has to be resident at the same time and its size. For Krea 2 that is the transformer, the text encoder, the VAE, and whatever the decode needs. The common setup, a GGUF 4-bit transformer through diffusers, comes to about 15.8GB:
@@ -42,7 +49,7 @@ The text-fusion stage (and the projection into the transformer's width) depends 
 
 ## 5. Keep LoRAs beside the layer, not fused into it
 
-Fusing an adapter into 4-bit weights means dequantizing the layer, adding the update, and quantizing again. A 4-bit step is coarser than most adapters' updates, so requantizing rounds much of the style away. Run the adapter next to the layer instead:
+Fusing a [LoRA](https://arxiv.org/abs/2106.09685) adapter into 4-bit weights means dequantizing the layer, adding the update, and quantizing again. A 4-bit step is coarser than most adapters' updates, so requantizing rounds much of the style away. Run the adapter next to the layer instead:
 
 ```python
 class LoRALinear(nn.Module):
@@ -88,7 +95,7 @@ The transformer is only part of a generation. The VAE decode can ask for more me
 
 ## What to expect
 
-On an M5 MacBook Air, a 1024px transformer step took about 17 to 18 seconds, and timing four blocks and scaling up gave about 11.4 seconds with the optional int8 path. Whole images took from about two and a half minutes to nearly six, depending on how much else was running and how warm the machine was. The reason to do all this is that the model runs at all, in about 10GB.
+On an M5 MacBook Air, a 1024px transformer step took about 17 to 18 seconds, and timing four blocks and scaling up gave about 11.4 seconds with the optional int8 path, built in [the Metal kernel guide](/blog/mlx-metal-kernels-fused-rope-int8-qwen-image-krea-2). Laptop timings drift, so [benchmark carefully](/blog/benchmark-mlx-qwen-image-krea-2-on-macbook-air-m5) before comparing your own. Whole images took from about two and a half minutes to nearly six, depending on how much else was running and how warm the machine was. The reason to do all this is that the model runs at all, in about 10GB.
 
 ## Models used
 

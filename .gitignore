@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude-blog skill suite (AgriciDaniel/claude-blog @ 4f9c2cb), installed locally, not committed
+/.claude/skills/blog/
+/.claude/skills/blog-*/
+/.claude/agents/blog-*.md
+/.claude/scripts/
+/.claude-blog/
