@@ -11,13 +11,13 @@ const STACK = [
 ] as const;
 
 const DESCRIPTION =
-  "An operating system for private equity deal teams. It connects email, calendar and Salesforce, turns what it finds into one prioritised Action Hub, and drafts the follow-up, with a person approving every action that leaves the building.";
+  "Connects a deal team's email, calendar and Salesforce, turns what it finds into one prioritised Action Hub, and drafts the follow-up, with a person approving every action that leaves the building.";
 
 /** Same layout as Verity: headline on top; below, a third for copy and two thirds for the visual. */
 const PEOSCard = () => (
   <div className="flex flex-1 flex-col px-5 pt-20 pb-6 sm:px-12 sm:pt-24 lg:px-16">
     <h3 className="text-left text-base font-semibold uppercase sm:text-3xl lg:text-4xl">
-      Agentic OS for private equity
+      Intelligence platform for private equity
     </h3>
 
     <div className="mt-6 grid flex-1 items-stretch gap-8 lg:grid-cols-3">
