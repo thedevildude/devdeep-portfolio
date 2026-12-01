@@ -5,19 +5,19 @@ const STACK = [
   "AWS Lambda",
   "DynamoDB",
   "Step Functions",
-  "GitHub Workflows",
-  "React.js",
+  "Playwright",
+  "MCP",
   "TypeScript",
 ] as const;
 
 const DESCRIPTION =
-  "A serverless QA platform on AWS with Playwright automation. An AI jury scores every finding and fingerprint deduplication removes repeat issues, so it files fewer, better-evidenced bugs.";
+  "Takes a web app from feedback to a verified fix. A five-role AI jury checks every Playwright finding against its evidence, then Verity opens the fix as a pull request and retests it, with a person approving each step.";
 
 /** Same layout as Boomshare: headline on top; below, a third for copy and two thirds for the visual. */
 const VerityCard = () => (
   <div className="flex flex-1 flex-col px-5 pt-20 pb-6 sm:px-12 sm:pt-24 lg:px-16">
     <h3 className="text-left text-base font-semibold uppercase sm:text-3xl lg:text-4xl">
-      Serverless QA platform
+      Evidence-first AI engineering
     </h3>
 
     <div className="mt-6 grid flex-1 items-stretch gap-8 lg:grid-cols-3">

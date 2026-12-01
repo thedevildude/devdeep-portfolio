@@ -8,7 +8,7 @@ const STACK = [
 ] as const;
 
 const DESCRIPTION =
-  "Led the team building SIMS for the Sugar Insurance Fund Board of Mauritius, replacing a 1990s Uniface system of about 500,000 lines. Planters, sugar estates and millers register plots and file returns online, inspectors record field visits on rugged tablets that work offline, and staff run the GIS land record, claims and maker-checker approvals from the back office.";
+  "Led the team building SIMS for the Sugar Insurance Fund Board of Mauritius, replacing a 1990s system of about 500,000 lines. Planters, estates and millers work online, inspectors use offline tablets in the field, and staff run maps, claims and approvals from one back office.";
 
 /** Same layout as PEOS: headline on top; below, a third for copy and two thirds for the visual. Client work, so the visual is a confidential panel. */
 const SIFBCard = () => (
