@@ -288,4 +288,53 @@ export const CHARTS: Record<string, ChartSpec> = {
       },
     ],
   },
+  "sculta-timing": {
+    kind: "bars",
+    title: "Milliseconds to build the plate and save a GLB",
+    caption:
+      "Median of 10 fresh starts on an Apple M5. Blender 5.2.3 LTS, Sculta 0.4.6. The npm package was already installed, so download time is not included.",
+    alt: "Horizontal bars of milliseconds per run: headless Blender 599, Sculta through npx 208, Sculta run with Node 89, Sculta native 8.",
+    unit: "ms",
+    decimals: 0,
+    rows: [
+      { label: "Headless Blender", value: 599, tone: "muted" },
+      { label: "Sculta via npx", value: 208 },
+      { label: "Sculta via Node", value: 89 },
+      { label: "Sculta, native", value: 8 },
+    ],
+  },
+  "sculta-benchmark": {
+    kind: "multiples",
+    title: "The project's benchmark: 12 models, 67 paired trials",
+    caption:
+      "Tokens the model wrote, total tokens including prompts, and passes within three tries. Figures are from the project's own report, against Blender 5.3.0.",
+    alt: "Tokens written by the model: Blender 294.7 thousand, Sculta 84.6 thousand. All tokens including prompts: 395.8 against 171.8 thousand. Passed within three tries: 53 against 64 of 67.",
+    panels: [
+      {
+        title: "Written, thousands",
+        unit: "",
+        rows: [
+          { label: "Blender", value: 294.7, tone: "muted" },
+          { label: "Sculta", value: 84.6 },
+        ],
+      },
+      {
+        title: "Total, thousands",
+        unit: "",
+        rows: [
+          { label: "Blender", value: 395.8, tone: "muted" },
+          { label: "Sculta", value: 171.8 },
+        ],
+      },
+      {
+        title: "Passed, of 67",
+        unit: "",
+        decimals: 0,
+        rows: [
+          { label: "Blender", value: 53, tone: "muted" },
+          { label: "Sculta", value: 64 },
+        ],
+      },
+    ],
+  },
 };
