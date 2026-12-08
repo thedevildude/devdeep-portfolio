@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useReducedMotion } from "motion/react";
+import { useEffect, useRef } from "react";
 
 const FEATURES = [
   "Screen recording",
@@ -11,7 +11,18 @@ const FEATURES = [
 
 /** Full-width, left-aligned headline on top; below, a third of the width for copy and two thirds for the demo. */
 const BoomshareCard = () => {
-  const reduce = useReducedMotion();
+  const video = useRef<HTMLVideoElement>(null);
+
+  // After mount, not while rendering: the server can't know the preference, and React doesn't
+  // patch attributes that differ during hydration.
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.autoplay = false;
+    el.pause();
+    el.controls = true;
+  }, []);
+
   return (
     <div className="flex flex-1 flex-col px-5 pt-20 pb-6 sm:px-12 sm:pt-24 lg:px-16">
       <h3 className="text-left text-base font-semibold uppercase sm:text-3xl lg:text-4xl">
@@ -58,11 +69,11 @@ const BoomshareCard = () => {
 
         <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-52 ring-1 ring-current/15 lg:col-span-2">
           <video
+            ref={video}
             src="/boom-demo.mp4"
             poster="/boom-demo-poster.jpg"
             className="absolute inset-0 h-full w-full object-cover"
-            autoPlay={!reduce}
-            controls={!!reduce}
+            autoPlay
             muted
             loop
             playsInline
