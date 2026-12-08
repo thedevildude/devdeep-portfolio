@@ -71,7 +71,7 @@ With a slice and interleaving, four rounds of four Krea 2 blocks gave 2.3 to 2.6
 
 {{chart:int8-block-rounds}}
 
-Whole-image timings are noisier, so claim less from them. MOSS-Image Turbo took 115.7, 130.3, 139.8 and 160.1 seconds on four prompts before enabling int8, and 97.8, 118.6, 115.3 and 118.4 after. The average fell about 18 percent, but later images were slower in both series, so the pairs aren't like for like. That gain is believable because the block-level timings agree with it. Alone, those four pairs wouldn't prove much. The int8 path being measured here is built in [the Metal kernel guide](/blog/mlx-metal-kernels-fused-rope-int8-qwen-image-krea-2), and the Krea 2 setup is in [running Krea 2 Turbo on a 16GB Mac](/blog/run-krea-2-turbo-on-a-16gb-mac-with-mlx).
+Whole-image timings are noisier, so claim less from them. MOSS-Image Turbo took 115.7, 130.3, 139.8 and 160.1 seconds on four prompts before enabling int8, and 97.8, 118.6, 115.3 and 118.4 after. The average fell about 18 percent, but later images were slower in both series, so the pairs aren't like for like. That gain is believable because the block-level timings agree with it. Alone, those four pairs wouldn't prove much. Interleaving helps outside MLX too: I used it to [time Sculta (formerly Forma) against Blender](/blog/sculta-headless-blender-alternative-for-ai-agents). The int8 path being measured here is built in [the Metal kernel guide](/blog/mlx-metal-kernels-fused-rope-int8-qwen-image-krea-2), and the Krea 2 setup is in [running Krea 2 Turbo on a 16GB Mac](/blog/run-krea-2-turbo-on-a-16gb-mac-with-mlx).
 
 {{chart:moss-int8-images}}
 
