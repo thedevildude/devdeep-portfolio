@@ -67,7 +67,7 @@ const rangeText = (r: BarRow, d: number) => {
 // ---------------------------------------------------------------------------
 
 const Legend = ({ items, line }: { items: { name: string; tone: Tone }[]; line?: boolean }) => (
-  <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" style={{ color: "var(--c-ink2)" }}>
+  <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm 3xl:text-base" style={{ color: "var(--c-ink2)" }}>
     {items.map((it) => (
       <li key={it.name} className="flex items-center gap-2">
         <span
@@ -82,7 +82,7 @@ const Legend = ({ items, line }: { items: { name: string; tone: Tone }[]; line?:
 );
 
 const TableTwin = ({ head, rows }: { head: string[]; rows: string[][] }) => (
-  <details className="mt-5 text-sm">
+  <details className="mt-5 text-sm 3xl:text-base">
     <summary
       className="w-fit cursor-pointer font-medium select-none"
       style={{ color: "var(--c-accent)" }}
@@ -135,12 +135,12 @@ const Figure = ({
     className="my-8 rounded-3xl border bg-white p-5 font-sans tracking-normal sm:p-7"
     style={{ ...VARS, borderColor: "var(--c-grid)" }}
   >
-    <figcaption className="mb-4 text-lg leading-snug font-semibold" style={{ color: "var(--c-ink)" }}>
+    <figcaption className="mb-4 text-lg leading-snug font-semibold 3xl:text-2xl" style={{ color: "var(--c-ink)" }}>
       {spec.title}
     </figcaption>
     {legend}
     <ChartFrame>{children}</ChartFrame>
-    <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--c-ink2)" }}>
+    <p className="mt-4 text-sm leading-relaxed 3xl:text-base" style={{ color: "var(--c-ink2)" }}>
       {spec.caption}
     </p>
     {table}
@@ -200,7 +200,7 @@ const Bars = ({
           />
         )}
         <span
-          className="absolute top-1/2 -translate-y-1/2 text-[15px] font-semibold whitespace-nowrap"
+          className="absolute top-1/2 -translate-y-1/2 text-[15px] 3xl:text-lg font-semibold whitespace-nowrap"
           style={{ left: `calc(${pct(r.hi ?? r.value)}% + 10px)`, color: "var(--c-ink)" }}
         >
           {text}
@@ -214,7 +214,7 @@ const Bars = ({
       <div className="space-y-3">
         {rows.map((r) => (
           <div key={r.label}>
-            <div className="mb-1 text-sm" style={{ color: "var(--c-ink2)" }}>
+            <div className="mb-1 text-sm 3xl:text-base" style={{ color: "var(--c-ink2)" }}>
               {r.label}
             </div>
             {track(r)}
@@ -229,7 +229,7 @@ const Bars = ({
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
         {rows.map((r) => (
           <Fragment key={r.label}>
-            <div className="text-[15px] leading-snug" style={{ color: "var(--c-ink2)" }}>
+            <div className="text-[15px] 3xl:text-lg leading-snug" style={{ color: "var(--c-ink2)" }}>
               {r.label}
             </div>
             {track(r)}
@@ -272,7 +272,7 @@ const Stack = ({ spec }: { spec: Extract<ChartSpec, { kind: "stack" }> }) => {
           const total = row.parts.reduce((s, p) => s + p.value, 0);
           return (
             <Fragment key={row.label}>
-              <div className="text-[15px] leading-snug" style={{ color: "var(--c-ink2)" }}>
+              <div className="text-[15px] 3xl:text-lg leading-snug" style={{ color: "var(--c-ink2)" }}>
                 {row.label}
               </div>
               <div className="relative h-9">
@@ -293,7 +293,7 @@ const Stack = ({ spec }: { spec: Extract<ChartSpec, { kind: "stack" }> }) => {
                   })}
                 </div>
                 <span
-                  className="absolute top-1/2 -translate-y-1/2 text-[15px] font-semibold whitespace-nowrap"
+                  className="absolute top-1/2 -translate-y-1/2 text-[15px] 3xl:text-lg font-semibold whitespace-nowrap"
                   style={{ left: `calc(${pct(total)}% + 10px)`, color: "var(--c-ink)" }}
                 >
                   {withUnit(fmt(total, d), spec.unit)}
@@ -552,7 +552,7 @@ const Chart = ({ id }: { id: string }) => {
           <div className="grid gap-7 sm:grid-cols-3">
             {spec.panels.map((p) => (
               <div key={p.title}>
-                <div className="mb-3 text-[15px] font-semibold" style={{ color: "var(--c-ink)" }}>
+                <div className="mb-3 text-[15px] 3xl:text-lg font-semibold" style={{ color: "var(--c-ink)" }}>
                   {p.title}
                 </div>
                 <Bars rows={p.rows} unit={p.unit} decimals={p.decimals ?? 1} labelAbove />

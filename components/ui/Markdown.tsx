@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
 import Chart from "@/components/blog/Chart";
 
@@ -82,13 +83,28 @@ const inline = (text: string): ReactNode[] =>
 /**
  * A deliberately small renderer for the blog's posts: `##` / `###` headings, paragraphs,
  * `-` and `1.` lists, `>` quotes, ``` code fences and the inline styles above, plus `{{chart:id}}`
- * for a chart from lib/charts.ts. Blocks are separated by blank lines.
+ * for a chart from lib/charts.ts and `![alt](/path "1376x768")` for a local image, whose title is
+ * its pixel size. Blocks are separated by blank lines.
  */
 const Markdown = ({ source }: { source: string }) => (
-  <div className="space-y-6 font-slab text-lg leading-[1.8] text-foreground/85 wrap-break-word">
+  <div className="space-y-6 font-slab text-lg leading-[1.8] text-foreground/85 wrap-break-word 2xl:text-xl 2xl:leading-[1.8] 3xl:space-y-8 3xl:text-[1.375rem] 3xl:leading-[1.8]">
     {toBlocks(source).map((block, i) => {
       const chart = /^\{\{chart:([a-z0-9-]+)\}\}$/.exec(block.trim());
       if (chart) return <Chart key={i} id={chart[1]} />;
+      const image = /^!\[([^\]]+)\]\((\/[^\s)]+) "(\d+)x(\d+)"\)$/.exec(block.trim());
+      if (image)
+        return (
+          <Image
+            key={i}
+            src={image[2]}
+            alt={image[1]}
+            width={Number(image[3])}
+            height={Number(image[4])}
+            sizes="(min-width: 1920px) 896px, (min-width: 1536px) 832px, (min-width: 1024px) 768px, 100vw"
+            // A square or tall image at full column width would fill the whole screen.
+            className={`mx-auto my-8 h-auto w-full rounded-3xl ${Number(image[4]) >= Number(image[3]) ? "max-w-xl 3xl:max-w-2xl" : ""}`}
+          />
+        );
       if (block.startsWith("```")) {
         const lines = block.split("\n");
         const code = lines.slice(1, lines[lines.length - 1].startsWith("```") ? -1 : undefined).join("\n");
@@ -97,7 +113,7 @@ const Markdown = ({ source }: { source: string }) => (
           <pre
             key={i}
             style={{ contain: "inline-size" }}
-            className="overflow-x-auto rounded-2xl bg-[#0b1020] p-5 font-mono text-[14px] leading-relaxed tracking-normal text-[#e6ecff]"
+            className="overflow-x-auto rounded-2xl bg-[#0b1020] p-5 font-mono text-[14px] leading-relaxed 2xl:text-base 2xl:leading-relaxed 3xl:p-7 3xl:text-lg 3xl:leading-relaxed tracking-normal text-[#e6ecff]"
           >
             <code>{code}</code>
           </pre>
@@ -123,7 +139,7 @@ const Markdown = ({ source }: { source: string }) => (
         return (
           <h3
             key={i}
-            className="pt-4 font-sans text-2xl leading-tight font-semibold text-foreground"
+            className="pt-4 font-sans text-2xl leading-tight font-semibold text-foreground 3xl:text-3xl"
           >
             {block.slice(4)}
           </h3>
@@ -134,7 +150,7 @@ const Markdown = ({ source }: { source: string }) => (
           <h2
             key={i}
             id={headingId(text)}
-            className="scroll-mt-28 pt-10 font-sans text-3xl leading-tight font-semibold text-foreground sm:text-4xl"
+            className="scroll-mt-28 pt-10 font-sans text-3xl leading-tight font-semibold text-foreground sm:text-4xl 3xl:text-5xl"
           >
             {text}
           </h2>
@@ -144,7 +160,7 @@ const Markdown = ({ source }: { source: string }) => (
         return (
           <blockquote
             key={i}
-            className="rounded-3xl bg-sky-1 px-7 py-6 font-sans text-xl leading-relaxed text-ink-blue italic sm:text-2xl"
+            className="rounded-3xl bg-sky-1 px-7 py-6 font-sans text-xl leading-relaxed text-ink-blue italic sm:text-2xl 3xl:text-3xl"
           >
             {inline(block.replace(/^> ?/gm, " ").trim())}
           </blockquote>

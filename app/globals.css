@@ -47,6 +47,8 @@ html.lenis body {
 
 /* Brand palette — e.g. bg-royal-azure, text-lavender-veil. */
 @theme {
+  /* Wide desktop monitors, above Tailwind's own 2xl (96rem). */
+  --breakpoint-3xl: 120rem;
   --color-royal-azure: #2f57df;
   --color-bright-indigo: #033ff2;
   --color-lavender-veil: #fde5f4;

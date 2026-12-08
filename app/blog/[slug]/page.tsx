@@ -24,6 +24,9 @@ import { cn } from "@/lib/utils";
 
 const AUTHOR = "Devdeep Ghosh";
 
+/** One shared width, so the cover, body, author card and more posts line up on every screen. */
+const FRAME = "mx-auto max-w-6xl 2xl:max-w-7xl 3xl:max-w-[90rem]";
+
 export const generateStaticParams = async () =>
   (await getPosts()).map(({ slug }) => ({ slug }));
 
@@ -171,7 +174,7 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
           {/* Hero */}
           <section className="bg-linear-to-b from-sky-1 via-sky-2 to-sky-3/70 pt-32 pb-36 sm:pt-40 sm:pb-52">
             <Container>
-              <Reveal y={24} className="mx-auto max-w-4xl">
+              <Reveal y={24} className="mx-auto max-w-4xl 2xl:max-w-7xl 3xl:max-w-[90rem]">
                 <Link
                   href="/blog"
                   className="inline-flex items-center gap-2 text-base font-medium text-foreground/70 transition-colors hover:text-ink-blue"
@@ -187,10 +190,10 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
                     {post.readMinutes} min read
                   </span>
                 </p>
-                <h1 className="mt-5 pb-1 text-4xl leading-[1.1] font-semibold tracking-normal text-balance wrap-anywhere sm:text-5xl lg:text-6xl">
+                <h1 className="mt-5 pb-1 text-4xl leading-[1.1] font-semibold tracking-normal text-balance wrap-anywhere sm:text-5xl lg:text-6xl 2xl:max-w-5xl 3xl:max-w-7xl 3xl:text-7xl">
                   <Accent text={accentTitle(post.title)} />
                 </h1>
-                <p className="mt-6 max-w-3xl text-lg leading-relaxed text-pretty text-foreground/70 sm:text-xl">
+                <p className="mt-6 max-w-3xl text-lg leading-relaxed text-pretty text-foreground/70 sm:text-xl 3xl:max-w-5xl 3xl:text-2xl">
                   {post.description}
                 </p>
               </Reveal>
@@ -199,12 +202,12 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
 
           {/* Cover, lifted over the hero's lower edge */}
           <Container>
-            <Reveal y={32} className="mx-auto -mt-24 max-w-6xl sm:-mt-36">
+            <Reveal y={32} className={cn(FRAME, "-mt-24 sm:-mt-36")}>
               <Cover
                 slug={post.slug}
                 alt={post.title}
                 priority
-                sizes="(min-width: 1280px) 1152px, 100vw"
+                sizes="(min-width: 1920px) 1440px, (min-width: 1536px) 1280px, (min-width: 1280px) 1152px, 100vw"
                 className="shadow-[0_40px_100px_-40px_rgba(16,48,174,0.35)]"
               />
             </Reveal>
@@ -212,17 +215,22 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
 
           {/* Body with a sticky table of contents */}
           <Container>
-            <div className="mx-auto grid max-w-6xl gap-12 py-16 sm:py-24 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
+            <div
+              className={cn(
+                FRAME,
+                "grid gap-12 py-16 sm:py-24 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16 2xl:grid-cols-[15rem_minmax(0,1fr)] 2xl:gap-24 3xl:grid-cols-[18rem_minmax(0,1fr)] 3xl:gap-32",
+              )}
+            >
               <aside className="hidden lg:block">
                 {headings.length > 1 && (
                   <nav
                     aria-label="On this page"
                     className="sticky top-28 border-l border-border pl-5"
                   >
-                    <p className="text-sm font-semibold text-foreground">
+                    <p className="text-sm font-semibold text-foreground 3xl:text-base">
                       On this page
                     </p>
-                    <ul className="mt-4 space-y-3 text-base leading-snug text-muted">
+                    <ul className="mt-4 space-y-3 text-base leading-snug text-muted 3xl:space-y-4 3xl:text-lg 3xl:leading-snug">
                       {headings.map((h) => (
                         <li key={h.id}>
                           <a
@@ -237,7 +245,7 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
                   </nav>
                 )}
               </aside>
-              <article className="max-w-[68ch]">
+              <article className="min-w-0 max-w-3xl 2xl:max-w-[52rem] 3xl:max-w-4xl">
                 {paper && <PaperCallout paper={paper} className="mb-12" />}
                 <Markdown source={post.body} />
               </article>
@@ -246,7 +254,7 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
 
           {/* Author */}
           <Container>
-            <Reveal className="mx-auto max-w-6xl">
+            <Reveal className={FRAME}>
               <div className="grid items-center gap-8 rounded-4xl bg-linear-to-br from-sky-1 via-sky-2 to-sky-3 p-8 sm:grid-cols-[auto_1fr] sm:p-12 lg:grid-cols-[auto_1fr_auto]">
                 <Image
                   src="/portrait.png"
@@ -277,7 +285,7 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
           {/* More posts */}
           <section className="py-20 sm:py-28">
             <Container>
-              <div className="mx-auto max-w-6xl">
+              <div className={FRAME}>
                 <h2 className="text-3xl font-normal tracking-normal sm:text-4xl">
                   <Accent text="More *case studies*" />
                 </h2>
@@ -289,7 +297,7 @@ const BlogPost = async ({ params }: PageProps<"/blog/[slug]">) => {
                           <Cover
                             slug={p.slug}
                             alt={p.title}
-                            sizes="(min-width: 768px) 45vw, 100vw"
+                            sizes="(min-width: 1536px) 700px, (min-width: 768px) 45vw, 100vw"
                           />
                           <p className="mt-5 text-sm text-muted">
                             {p.tag} · {p.readMinutes} min read
